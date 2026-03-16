@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Детали ножа</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #000;
+      min-height: 100vh;
+      padding: 0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Анимация перехода назад */
+    .page-transition {
+      position: fixed;
+      inset: 0;
+      background: white;
+      z-index: 9999;
+      transform: translateX(-100%);
+      transition: transform 0.55s cubic-bezier(0.32, 0.72, 0, 1);
+      pointer-events: none;
+    }
+
+    .page-transition.active {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 24px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 16px;
+      background: #000;
+      color: #fff;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 8px;
+      transition: background 0.2s;
+      position: relative;
+      z-index: 10;
+    }
+
+    .back-btn:hover {
+      background: #222;
+    }
+
+    .social {
+      display: flex;
+      gap: 12px;
+    }
+
+    .social a {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .social a:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    .social svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .product {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .gallery {
+      order: 1;
+    }
+
+    .main-image-wrapper {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #f9f9f9;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+    }
+
+    .main-image {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .thumbnails {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      justify-content: center;
+    }
+
+    .thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .thumb.active,
+    .thumb:hover {
+      border-color: #000;
+      transform: scale(1.04);
+    }
+
+    .info {
+      order: 2;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      line-height: 1.2;
+    }
+
+    .price {
+      font-size: 36px;
+      font-weight: 800;
+      margin: 0 0 20px;
+    }
+
+    .specs-card {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 20px 0;
+    }
+
+    .specs-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .spec-row {
+      display: flex;
+      margin: 10px 0;
+      font-size: 15px;
+    }
+
+    .spec-label {
+      width: 140px;
+      font-weight: 500;
+      color: #555;
+    }
+
+    .spec-value {
+      flex: 1;
+    }
+
+    .description {
+      font-size: 15.5px;
+      line-height: 1.55;
+      margin: 0 0 28px;
+      color: #111;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 24px 0 40px;
+    }
+
+    .quantity-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+    }
+
+    .qty-btn {
+      width: 48px;
+      height: 48px;
+      background: #000;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .qty-btn:hover {
+      background: #222;
+    }
+
+    .qty-value {
+      min-width: 60px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .add-to-cart-btn {
+      height: 52px;
+      background: #000;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-to-cart-btn:hover {
+      background: #222;
+    }
+
+    /* Модальное окно */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.94);
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+    }
+
+    .modal-content-wrapper {
+      position: relative;
+      max-width: 94%;
+      max-height: 94vh;
+    }
+
+    .modal-image {
+      max-width: 100%;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 10px 50px rgba(0,0,0,0.7);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #000000;
+      border-radius: 50%;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 36px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: #ffffff;
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+
+    @media (max-width: 768px) {
+      .product { flex-direction: column; gap: 24px; }
+      .gallery { order: 1; }
+      .info    { order: 2; }
+    }
+
+    @media (min-width: 769px) {
+      .product { flex-direction: row; gap: 40px; }
+      .gallery { flex: 1 1 520px; }
+      .info    { flex: 1 1 420px; }
+      .main-image-wrapper { height: 460px; aspect-ratio: auto; }
+      .actions { flex-direction: row; align-items: center; margin: 32px 0 0; }
+      .add-to-cart-btn { flex: 1; max-width: 320px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Переходная панель для анимации "назад" -->
+<div id="pageTransition" class="page-transition"></div>
+
+<div class="container">
+  <div class="top-bar">
+    <a href="index.html" class="back-btn" id="backLink">← К товарам</a>
+    
+    <div class="social">
+      <a href="https://t.me/AMERMILS" target="_blank" title="Telegram">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M9.993 15.674 9.74 19.2c.36 0 .516-.155.704-.34l1.69-1.61 3.5 2.56c.64.355 1.09.168 1.25-.59l2.27-10.68c.2-.92-.33-1.28-.95-1.05L2.74 9.15c-.9.35-.89.85-.16 1.07l4.3 1.34L16.9 6.6c.47-.31.9-.14.55.17z"/>
+        </svg>
+      </a>
+      <a href="https://wa.me/79991234567" target="_blank" title="WhatsApp">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="product">
+    <div class="gallery">
+      <div class="main-image-wrapper" id="mainImageWrapper">
+        <img id="mainImage" class="main-image" src="" alt="">
+      </div>
+      <div class="thumbnails" id="thumbnails"></div>
+    </div>
+
+    <div class="info">
+      <h1 id="name" class="title"></h1>
+      <div class="price"><span id="price"></span> ₽</div>
+
+      <div class="specs-card">
+        <div class="specs-title">Характеристики</div>
+        <div class="spec-row">
+          <div class="spec-label">Год:</div>
+          <div class="spec-value" id="year"></div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-label">Материал клинка:</div>
+          <div class="spec-value" id="material"></div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-label">Длина клинка (см):</div>
+          <div class="spec-value" id="bladeLength"></div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-label">Ширина клинка (мм):</div>
+          <div class="spec-value" id="bladeWidth"></div>
+        </div>
+      </div>
+
+      <div id="description" class="description"></div>
+
+      <div class="actions">
+        <div class="quantity-row">
+          <button class="qty-btn minus">−</button>
+          <span class="qty-value" id="qty">1</span>
+          <button class="qty-btn plus">+</button>
+        </div>
+        <button class="add-to-cart-btn" id="addToCart">Добавить в корзину</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно для большого фото -->
+<div id="imageModal" class="modal">
+  <div class="modal-content-wrapper">
+    <span class="modal-close">×</span>
+    <img class="modal-image" id="modalImage" src="" alt="">
+  </div>
+</div>
+
+<script>
+// Полный массив ножей
+const knives = [
+  {id:"knife1", name:"Ката", year:2022, material:"Сталь", price:2500, description:"Традиционная японская катана.", image:"a.jpg", bladeLengthCm:75, bladeWidthMm:35},
+  {id:"knife2", name:"Танто", year:2023, material:"Углерод", price:1800, description:"Компактный боевой нож.", image:"b.jpg", bladeLengthCm:30, bladeWidthMm:28},
+  {id:"knife3", name:"Финка", year:2021, material:"Сталь", price:2000, description:"Финский нож для походов.", image:"c.jpg", bladeLengthCm:12, bladeWidthMm:25},
+  {id:"knife4", name:"Керамбит", year:2023, material:"Керамика", price:2200, description:"Нож изогнутым лезвием.", image:"d.jpg", bladeLengthCm:8, bladeWidthMm:20},
+  {id:"knife5", name:"Штык-нож", year:2020, material:"Сталь", price:3000, description:"", image:"e.jpg", bladeLengthCm:17, bladeWidthMm:30},
+  {id:"knife6", name:"Боуи", year:2019, material:"Сталь", price:2800, description:"Американский нож-боевой инструмент.", image:"f.jpg", bladeLengthCm:23, bladeWidthMm:45},
+  {id:"knife7", name:"Сай", year:2021, material:"Углерод", price:1500, description:"Короткий тренировочный нож.", image:"h.jpg", bladeLengthCm:55, bladeWidthMm:18},
+  {id:"knife8", name:"Широбан", year:2022, material:"Сталь", price:2600, description:"Традиционный японский нож.", image:"g.jpg", bladeLengthCm:18, bladeWidthMm:32},
+  {id:"knife9", name:"Рейнджер", year:2020, material:"Сталь", price:2400, description:"Нож для выживания.", image:"h.jpg", bladeLengthCm:14, bladeWidthMm:38},
+  {id:"knife10", name:"Керамбит Pro", year:2023, material:"Керамика", price:3200, description:"Профессиональный керамбит.", image:"i.jpg", bladeLengthCm:9, bladeWidthMm:22},
+  {id:"knife11", name:"Фалькон", year:2021, material:"Сталь", price:2100, description:"Универсальный туристический нож.", image:"j.jpg", bladeLengthCm:13, bladeWidthMm:30},
+  {id:"knife12", name:"Астра", year:2022, material:"Углерод", price:2300, description:"Легкий нож для походов.", image:"k.jpg", bladeLengthCm:11, bladeWidthMm:26},
+  {id:"knife13", name:"Рапира", year:2020, material:"Сталь", price:1900, description:"Элегантный нож для коллекции.", image:"l.jpg", bladeLengthCm:90, bladeWidthMm:20},
+  {id:"knife14", name:"Викинг", year:2019, material:"Сталь", price:2700, description:"Нож в стиле викингов.", image:"m.jpg", bladeLengthCm:25, bladeWidthMm:40},
+  {id:"knife15", name:"Тандер", year:2023, material:"Керамика", price:3100, description:"Боевой нож прочным лезвием.", image:"n.jpg", bladeLengthCm:16, bladeWidthMm:35},
+  {id:"knife16", name:"Акула", year:2021, material:"Сталь", price:2200, description:"Нож агрессивным дизайном.", image:"o.jpg", bladeLengthCm:12, bladeWidthMm:28},
+  {id:"knife17", name:"Барс", year:2022, material:"Углерод", price:2600, description:"Компактный нож для туризма.", image:"p.jpg", bladeLengthCm:15, bladeWidthMm:32},
+  {id:"knife18", name:"Тигр", year:2020, material:"Сталь", price:2800, description:"Коллекционный боевой нож.", image:"q.jpg", bladeLengthCm:22, bladeWidthMm:42},
+  {id:"knife19", name:"Сокол", year:2021, material:"Керамика", price:2400, description:"Быстрый и легкий нож.", image:"r.jpg", bladeLengthCm:10, bladeWidthMm:24},
+  {id:"knife20", name:"Феникс", year:2023, material:"Сталь", price:3200, description:"Профессиональный нож для выживания.", image:"s.jpg", bladeLengthCm:80, bladeWidthMm:38},
+  {id:"knife21", name:"Дракон", year:2022, material:"Сталь", price:3000, description:"Мощный боевой нож.", image:"u.jpg", bladeLengthCm:28, bladeWidthMm:48},
+  {id:"knife22", name:"Орёл", year:2020, material:"Углерод", price:2300, description:"Легкий туристический нож.", image:"v.jpg", bladeLengthCm:14, bladeWidthMm:30},
+  {id:"knife23", name:"Пантера", year:2021, material:"Сталь", price:2700, description:"Коллекционный нож изогнутым лезвием.", image:"w.jpg", bladeLengthCm:18, bladeWidthMm:35},
+  {id:"knife24", name:"Волк", year:2019, material:"Сталь", price:2500, description:"Надёжный нож для походов.", image:"x.jpg", bladeLengthCm:20, bladeWidthMm:40},
+  {id:"knife25", name:"Гепард", year:2023, material:"Керамика", price:3100, description:"Быстрый и острый нож.", image:"y.jpg", bladeLengthCm:11, bladeWidthMm:26},
+  {id:"knife32", name:"Койот", year:2022, material:"Углерод", price:2500, description:"Нож для выживания и туризма.", image:"z.jpg", bladeLengthCm:16, bladeWidthMm:34},
+  {id:"knife33", name:"Медведь", year:2023, material:"Сталь", price:3000, description:"Мощный нож для охоты.", image:"k.jpg", bladeLengthCm:19, bladeWidthMm:45},
+  {id:"knife34", name:"Ларс", price:2600, oldPrice:null, image:"1.jpg", category:"популярная"},
+  {id:"knife35", name:"Зигр", price:2800, oldPrice:360, image:"2.jpg", category:"хит"},
+  {id:"knife36", name:"Токол", price:2400, oldPrice:null, image:"3.jpg", category:"новинка"},
+  {id:"knife37", name:"Зеникс", price:3200, oldPrice:3990, image:"4.jpg", category:"коллекционный"},
+  {id:"knife38", name:"Терракон", price:3000, oldPrice:390, image:"5.jpg", category:"хит"},
+  {id:"knife39", name:"Порёл", price:2300, oldPrice:null, image:"6.jpg", category:"популярная"},
+  {id:"knife40", name:"Шантера", price:2700, oldPrice:340, image:"7.jpg", category:"тактический"},
+  {id:"knife41", name:"Холк", price:2500, oldPrice:3200, image:"8.jpg", category:"коллекционный"},
+  {id:"knife42", name:"Пепард", price:3100, oldPrice:null, image:"9.jpg", category:"новинка"},
+  {id:"knife43", name:"Мойот", price:2500, oldPrice:310, image:"10.jpg", category:"тактический"},
+  {id:"knife44", name:"Чедведь", price:3000, oldPrice:380, image:"11.jpg", category:"хит"},
+  {id:"knife45", name:"Математик", price:2700, oldPrice:3400, image:"12.jpg", category:"тактический"},
+  {id:"knife46", name:"Резак", price:2500, oldPrice:3200, image:"13.jpg", category:"коллекционный"},
+  {id:"knife47", name:"Правша", price:3100, oldPrice:null, image:"14.jpg", category:"новинка"},
+  {id:"knife48", name:"Левша", price:2500, oldPrice:3100, image:"15.jpg", category:"новинка"}];
+
+function getCart() {
+  return JSON.parse(localStorage.getItem('cart') || '[]');
+}
+
+function saveCart(cart) {
+  localStorage.setItem('cart', JSON.stringify(cart));
+}
+
+function addToCart(productId, quantity) {
+  let cart = getCart();
+  const existing = cart.find(item => item.id === productId);
+  if (existing) {
+    existing.qty += quantity;
+  } else {
+    const knife = knives.find(k => k.id === productId);
+    if (knife) {
+      cart.push({
+        id: knife.id,
+        name: knife.name,
+        price: knife.price,
+        qty: quantity,
+        image: knife.image
+      });
+    }
+  }
+  saveCart(cart);
+}
+
+// Получаем id из URL
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+const knife = knives.find(k => k.id === id);
+
+if (!knife) {
+  document.body.innerHTML = '<h1 style="text-align:center; padding:100px 20px;">Товар не найден</h1>';
+} else {
+  // Заполняем данные
+  document.getElementById("name").textContent = knife.name;
+  document.getElementById("price").textContent = knife.price.toLocaleString('ru-RU');
+  document.getElementById("year").textContent = knife.year || "—";
+  document.getElementById("material").textContent = knife.material || "—";
+  document.getElementById("bladeLength").textContent = knife.bladeLengthCm ? `${knife.bladeLengthCm} см` : "—";
+  document.getElementById("bladeWidth").textContent = knife.bladeWidthMm ? `${knife.bladeWidthMm} мм` : "—";
+  document.getElementById("description").textContent = knife.description || "Описание отсутствует.";
+
+  // Изображение
+  const mainImg = document.getElementById("mainImage");
+  const thumbs = document.getElementById("thumbnails");
+  mainImg.src = `static/images/${knife.image}`;
+  mainImg.alt = knife.name;
+
+  // Пока одно изображение
+  const thumb = document.createElement("img");
+  thumb.src = mainImg.src;
+  thumb.className = "thumb active";
+  thumb.onclick = () => {
+    mainImg.src = thumb.src;
+    thumbs.querySelectorAll(".thumb").forEach(t => t.classList.remove("active"));
+    thumb.classList.add("active");
+  };
+  thumbs.appendChild(thumb);
+
+  // Количество
+  let qty = 1;
+  const qtyEl = document.getElementById("qty");
+  document.querySelector(".minus").onclick = () => { if (qty > 1) { qty--; qtyEl.textContent = qty; } };
+  document.querySelector(".plus").onclick = () => { qty++; qtyEl.textContent = qty; };
+
+  // Добавление в корзину
+  document.getElementById("addToCart").onclick = () => {
+    addToCart(id, qty);
+    const btn = document.getElementById("addToCart");
+    const text = btn.textContent;
+    btn.textContent = "Добавлено ✓";
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = text;
+      btn.disabled = false;
+    }, 1400);
+  };
+
+  // Зум фото
+  const modal = document.getElementById("imageModal");
+  const modalImg = document.getElementById("modalImage");
+  const close = document.querySelector(".modal-close");
+
+  mainImg.onclick = () => {
+    modalImg.src = mainImg.src;
+    modal.style.display = "flex";
+  };
+
+  close.onclick = () => modal.style.display = "none";
+  modal.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+}
+
+// ─── Анимация возврата назад ──────────────────────────────────────────
+const backLink = document.getElementById("backLink");
+const transition = document.getElementById("pageTransition");
+
+if (backLink) {
+  backLink.addEventListener("click", function(e) {
+    e.preventDefault();
+    
+    // Запускаем анимацию
+    transition.classList.add("active");
+
+    // Через 550 мс переходим на страницу
+    setTimeout(() => {
+      window.location.href = this.getAttribute("href");
+    }, 550);
+  });
+}
+</script>
+</body>
+</html>
